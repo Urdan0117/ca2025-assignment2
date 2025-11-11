@@ -1,0 +1,52 @@
+
+There are no discarded input sections
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+RAM              0x00001000         0x08000000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD crt0.o
+LOAD q3c.o
+
+.text           0x00001000      0x4e4
+ *(.text.entry)
+ .text.entry    0x00001000       0x38 crt0.o
+                0x00001000                _start
+ *(.text*)
+ .text          0x00001038        0x0 crt0.o
+ .text          0x00001038      0x46c q3c.o
+                0x000012a4                fast_rsqrt_u16
+                0x000013f0                main
+ *(.rodata*)
+ .rodata        0x000014a4       0x40 q3c.o
+
+.rela.dyn       0x000014e4        0x0
+ .rela.text.entry
+                0x000014e4        0x0 crt0.o
+
+.data           0x000014e4       0x39
+ *(.data*)
+ .data          0x000014e4        0x0 crt0.o
+ .data          0x000014e4       0x39 q3c.o
+
+.bss            0x0000151d        0x4
+ *(.bss*)
+ .bss           0x0000151d        0x4 crt0.o
+                0x0000151d                __bss_start
+                0x00001521                __bss_end
+ .bss           0x00001521        0x0 q3c.o
+ *(COMMON)
+                0x00001530                        . = ALIGN (0x10)
+                0x08001000                        PROVIDE (_stack_top = (ORIGIN (RAM) + LENGTH (RAM)))
+OUTPUT(test.elf elf32-littleriscv)
+
+.riscv.attributes
+                0x00000000       0x27
+ .riscv.attributes
+                0x00000000       0x23 crt0.o
+ .riscv.attributes
+                0x00000023       0x27 q3c.o

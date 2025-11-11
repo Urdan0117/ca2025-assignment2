@@ -1,0 +1,59 @@
+
+There are no discarded input sections
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+RAM              0x00001000         0x08000000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD crt0.o
+LOAD hw2_bf16.o
+
+.text           0x00001000      0xa4c
+ *(.text.entry)
+ .text.entry    0x00001000       0x38 crt0.o
+                0x00001000                _start
+ *(.text*)
+ .text          0x00001038        0x0 crt0.o
+ .text          0x00001038      0xa14 hw2_bf16.o
+                0x00001038                puts_cstr
+                0x00001074                main
+                0x0000123c                f32_to_bf16
+                0x00001274                bf16_to_f32
+                0x0000127c                add_bf16
+                0x0000146c                sub_bf16
+                0x0000148c                mul_bf16
+                0x000016bc                div_bf16
+                0x000018b4                sqrt_bf16
+                0x00001a24                mul_u16
+ *(.rodata*)
+
+.rela.dyn       0x00001a4c        0x0
+ .rela.text.entry
+                0x00001a4c        0x0 crt0.o
+
+.data           0x00001a4c      0x119
+ *(.data*)
+ .data          0x00001a4c        0x0 crt0.o
+ .data          0x00001a4c      0x119 hw2_bf16.o
+
+.bss            0x00001b65        0x4
+ *(.bss*)
+ .bss           0x00001b65        0x4 crt0.o
+                0x00001b65                __bss_start
+                0x00001b69                __bss_end
+ .bss           0x00001b69        0x0 hw2_bf16.o
+ *(COMMON)
+                0x00001b70                        . = ALIGN (0x10)
+                0x08001000                        PROVIDE (_stack_top = (ORIGIN (RAM) + LENGTH (RAM)))
+OUTPUT(test.elf elf32-littleriscv)
+
+.riscv.attributes
+                0x00000000       0x23
+ .riscv.attributes
+                0x00000000       0x23 crt0.o
+ .riscv.attributes
+                0x00000023       0x23 hw2_bf16.o
